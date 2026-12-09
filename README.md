@@ -5,7 +5,7 @@ Pkl modules for authoring [OpenAPI Overlay](https://spec.openapis.org/overlay/) 
 [pkl-arazzo](https://github.com/makecph/pkl-arazzo).
 
 ```pkl
-amends "package://raw.githubusercontent.com/makecph/pkl-overlay/gh-pages/openapi-overlay@1.0.0#/Overlay.pkl"
+amends "package://raw.githubusercontent.com/makecph/pkl-overlay/gh-pages/openapi-overlay@1.1.0#/Overlay.pkl"
 
 info {
   title = "Mark GET operations as safe"
@@ -55,14 +55,29 @@ The package version tracks the Overlay minor version, `<spec major>.<spec minor>
 Each line only accepts its own spec version, because each minor version has its own JSON Schema whose `overlay`
 pattern only matches that version. Library fixes are patch bumps.
 
+## What 1.1 adds over 1.0
+
+Overlay 1.1.0 is a minor release, and its JSON Schema only accepts `overlay: "1.1.x"`, so this line only accepts
+`overlay: "1.1.0"`. Use the `1.0.x` package line for 1.0.0 documents. Compared to 1.0:
+
+- An action can `copy` a node of the target document (selected by a JSONPath) into the target nodes, instead of
+  carrying an `update`. Together with `update` and `remove` this moves or renames nodes, see `examples/move.pkl`.
+- Targets can select primitive nodes, which an `update` with a primitive value replaces (`examples/targeted.pkl`).
+  An `update` with an array is concatenated with selected arrays.
+- `info` can have a `description`.
+- The spec examples changed accordingly: `targeted`, `wildcard`, `traits` and `array-modification` follow the 1.1
+  versions.
+
+`tests/Rules.pkl` covers these, and `tests/Versions.pkl` covers version handling.
+
 ## Rules beyond the JSON Schema
 
 The modules enforce some rules that the spec text states but the JSON Schema does not (see
 [ADR 0002](docs/adr/0002-stricter-than-the-schema.md)):
 
-- An action sets at most one of `update` and `remove = true` (and `copy` from 1.1). The spec says the others then have no
+- An action sets at most one of `update`, `copy` and `remove = true`. The spec says the others then have no
   effect, so setting more than one is rejected as a mistake. `remove = false` combines with anything.
-- `target` must start with `$`. The rest of the JSONPath grammar is not checked.
+- `target` and `copy` must start with `$`. The rest of the JSONPath grammar is not checked.
 - Extension keys must start with `x-` and live in the `extensions` mapping of the object they extend.
 
 ## Typed updates with an OpenAPI package
@@ -98,7 +113,7 @@ OpenAPI (pkl-pantry's package models 3.0.3), so you pick the package that matche
   is left out of the output, so `update = null` renders as an action without `update`. Write such an action by hand
   if you need it.
 - **The spec default `remove: false` is not rendered.** `remove` is only rendered when it is set.
-- **JSONPath is not parsed.** Only the leading `$` of `target` is checked.
+- **JSONPath is not parsed.** Only the leading `$` of `target` and `copy` is checked.
 
 ## Tests
 

@@ -11,7 +11,7 @@ info {
 
 actions {
   new {
-    target = "$.paths.*.get[?@.x-oai-traits.paged]"
+    target = "$.paths[?(@.get['x-oai-traits'][?(@ == 'paged')])].get"
     update {
       parameters {
         new {

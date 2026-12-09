@@ -1,4 +1,4 @@
-/// Tests for the validation rules of Overlay 1.0.
+/// Tests for the validation rules of Overlay 1.1, in particular `copy`, which is new compared to 1.0.
 ///
 /// Every `rejected(...)` case has a counterpart that must be accepted, so a rule cannot pass by rejecting
 /// everything. Some rules are stricter than the JSON Schema, see `docs/adr/0002-stricter-than-the-schema.md`.
@@ -7,7 +7,7 @@ module overlay.tests.Rules
 amends "pkl:test"
 
 import "../Action.pkl"
-import "../examples/minimal-1.0.0.pkl" as minimal
+import "../examples/minimal-1.1.0.pkl" as minimal
 
 local function withAction(action: Action): Module = (minimal) { actions { [0] = action } }
 
@@ -45,11 +45,34 @@ facts {
     rejected(withAction(new Action { remove = true }))
   }
 
-  ["update and remove = true cannot be combined"] {
+  ["update, copy and remove = true cannot be combined"] {
     !rejected(withAction((base) { update { a = 1 } }))
+    !rejected(withAction((base) { copy = "$.servers" }))
     !rejected(withAction((base) { remove = true }))
     !rejected(withAction((base) { update { a = 1 }; remove = false }))
+    !rejected(withAction((base) { copy = "$.servers"; remove = false }))
     rejected(withAction((base) { update { a = 1 }; remove = true }))
+    rejected(withAction((base) { update { a = 1 }; copy = "$.servers" }))
+    rejected(withAction((base) { copy = "$.servers"; remove = true }))
+    rejected(withAction((base) { update { a = 1 }; copy = "$.servers"; remove = true }))
+  }
+
+  ["copy is a JSONPath starting with $"] {
+    for (path in List("$", #"$.paths["/items"]"#, "$..get")) {
+      !rejected(withAction((base) { copy = path }))
+    }
+    for (path in List("", "paths", "/paths/~1items", "#/paths/~1items")) {
+      rejected(withAction((base) { copy = path }))
+    }
+  }
+
+  ["update can replace primitive target nodes"] {
+    !rejected(withAction((base) { target = "$.info.title"; update = "New title" }))
+  }
+
+  ["info can have a description"] {
+    !rejected((minimal) { info { description = "Adds *rate limits*" } })
+    rejected((minimal) { info { description = 1 } })
   }
 
   ["update can be any value"] {

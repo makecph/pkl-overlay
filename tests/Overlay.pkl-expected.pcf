@@ -2,7 +2,7 @@ examples {
   ["array-modification"] {
     """
     {
-      "overlay": "1.0.0",
+      "overlay": "1.1.0",
       "info": {
         "title": "Add and remove array elements",
         "version": "1.0.0"
@@ -20,16 +20,51 @@ examples {
           "target": "$.paths.*.get.parameters[?@.name == 'dummy']",
           "description": "Remove the `dummy` parameter",
           "remove": true
+        },
+        {
+          "target": "$.paths.*.get.tags[?@ == 'dummy']",
+          "description": "Remove the `dummy` tag, a primitive array element",
+          "remove": true
         }
       ]
     }
     
     """
   }
-  ["minimal-1.0.0"] {
+  ["copy"] {
+    #"""
+    {
+      "overlay": "1.1.0",
+      "info": {
+        "title": "Copy contents of an existing path to new locations",
+        "version": "1.0.0"
+      },
+      "actions": [
+        {
+          "target": "$.paths[\"/some-items\"]",
+          "description": "copies recursively all elements from the \"items\" path item to the new \"some-items\" path item without ensuring the node exists before the copy",
+          "copy": "$.paths[\"/items\"]"
+        },
+        {
+          "target": "$.paths",
+          "update": {
+            "/other-items": {}
+          }
+        },
+        {
+          "target": "$.paths[\"/other-items\"]",
+          "description": "copies recursively all elements from the \"items\" path item to the new \"other-items\" path item while ensuring the node exists before the copy",
+          "copy": "$.paths[\"/items\"]"
+        }
+      ]
+    }
+    
+    """#
+  }
+  ["minimal-1.1.0"] {
     """
     {
-      "overlay": "1.0.0",
+      "overlay": "1.1.0",
       "info": {
         "title": "Minimal Overlay document",
         "version": "1.0.0"
@@ -46,10 +81,39 @@ examples {
     
     """
   }
+  ["move"] {
+    #"""
+    {
+      "overlay": "1.1.0",
+      "info": {
+        "title": "Update the path for an API endpoint",
+        "version": "1.0.0"
+      },
+      "actions": [
+        {
+          "target": "$.paths",
+          "update": {
+            "/new-items": {}
+          }
+        },
+        {
+          "target": "$.paths[\"/new-items\"]",
+          "copy": "$.paths[\"/items\"]"
+        },
+        {
+          "target": "$.paths[\"/items\"]",
+          "description": "moves (renames) the \"items\" path item to \"new-items\"",
+          "remove": true
+        }
+      ]
+    }
+    
+    """#
+  }
   ["structured"] {
     """
     {
-      "overlay": "1.0.0",
+      "overlay": "1.1.0",
       "info": {
         "title": "Structured Overlay",
         "version": "1.0.0"
@@ -86,23 +150,19 @@ examples {
   ["targeted"] {
     """
     {
-      "overlay": "1.0.0",
+      "overlay": "1.1.0",
       "info": {
         "title": "Targeted Overlay",
         "version": "1.0.0"
       },
       "actions": [
         {
-          "target": "$.paths['/foo'].get",
-          "update": {
-            "description": "This is the new description"
-          }
+          "target": "$.paths['/foo'].get.description",
+          "update": "This is the new description"
         },
         {
-          "target": "$.paths['/bar'].get",
-          "update": {
-            "description": "This is the updated description"
-          }
+          "target": "$.paths['/bar'].get.description",
+          "update": "This is the updated description"
         },
         {
           "target": "$.paths['/bar']",
@@ -121,7 +181,7 @@ examples {
   ["traits"] {
     """
     {
-      "overlay": "1.0.0",
+      "overlay": "1.1.0",
       "info": {
         "title": "Apply Traits",
         "version": "1.0.0"
@@ -129,7 +189,7 @@ examples {
       "extends": "./paged-api.yaml",
       "actions": [
         {
-          "target": "$.paths.*.get[?@.x-oai-traits.paged]",
+          "target": "$.paths[?(@.get['x-oai-traits'][?(@ == 'paged')])].get",
           "update": {
             "parameters": [
               {
@@ -157,7 +217,7 @@ examples {
   ["wildcard"] {
     """
     {
-      "overlay": "1.0.0",
+      "overlay": "1.1.0",
       "info": {
         "title": "Update many objects at once",
         "version": "1.0.0"
@@ -173,7 +233,7 @@ examples {
           "target": "$.paths.*.get.parameters[?@.name=='filter' && @.in=='query']",
           "update": {
             "schema": {
-              "$ref": "/components/schemas/filterSchema"
+              "$ref": "#/components/schemas/filterSchema"
             }
           }
         }

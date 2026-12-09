@@ -1,6 +1,6 @@
 amends "../Overlay.pkl"
 
-overlay = "1.0.0"
+overlay = "1.1.0"
 
 info {
   title = "Minimal Overlay document"

@@ -1,8 +1,9 @@
 /// One or more changes to be applied to the target document at the nodes selected by `target`.
 ///
-/// The target must select zero or more objects or arrays, not primitive values or `null`.
+/// If the target selects zero nodes, the action succeeds without changing the target document. If it selects two or
+/// more nodes for an `update` or `copy`, they MUST be all objects, all arrays or all primitives.
 ///
-/// <https://spec.openapis.org/overlay/v1.0.0.html#action-object>
+/// <https://spec.openapis.org/overlay/v1.1.0.html#action-object>
 module overlay.Action
 
 extends "ActionFields.pkl"
@@ -10,7 +11,3 @@ extends "ActionFields.pkl"
 /// A JSONPath ([RFC 9535](https://www.rfc-editor.org/rfc/rfc9535)) expression selecting nodes in the target
 /// document, for example `$.paths['/pets'].get`.
 target: JsonPath
-
-/// A JSONPath ([RFC 9535](https://www.rfc-editor.org/rfc/rfc9535)) query. Every query starts with the root
-/// identifier `$`; the rest of the grammar is not checked.
-typealias JsonPath = String(startsWith("$"))

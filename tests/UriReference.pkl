@@ -7,7 +7,7 @@ amends "pkl:test"
 
 import "pkl:json"
 import "../Rfc3986.pkl"
-import "../examples/minimal-1.0.0.pkl" as minimal
+import "../examples/minimal-1.1.0.pkl" as minimal
 
 local function check(value: Rfc3986.UriReference): String = value
 

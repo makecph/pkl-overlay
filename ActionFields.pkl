@@ -1,9 +1,9 @@
 /// The fields of an [Action][overlay.Action] that say what happens to the target nodes: everything except `target`.
 ///
-/// At most one of `update` and `remove = true` may be set. The spec says `update` has no effect when `remove` is
-/// `true`, so setting both is rejected as a mistake, although the JSON Schema allows it.
+/// At most one of `update`, `copy` and `remove = true` may be set. The spec says the others have no effect then, so
+/// setting more than one is rejected as a mistake, although the JSON Schema allows it.
 ///
-/// <https://spec.openapis.org/overlay/v1.0.0.html#action-object>
+/// <https://spec.openapis.org/overlay/v1.1.0.html#action-object>
 open module overlay.ActionFields
 
 import "Extension.pkl"
@@ -16,17 +16,30 @@ description: String?
 
 /// The value to apply to each target node.
 ///
-/// If the target selects an object node, this MUST be an object with the properties and values to merge with the
-/// selected node. If the target selects an array, this MUST be an entry to append to the array.
+/// If the target selects object nodes, this MUST be an object to merge with each selected object. If the target
+/// selects array nodes, this MUST be an array to concatenate with each selected array, or an object or primitive
+/// value to append to each selected array. If the target selects primitive nodes, this MUST be a primitive value to
+/// replace each selected node.
 ///
-/// Cannot be combined with `remove = true`. An explicit `null` cannot be expressed, because a Pkl property set to
-/// `null` is omitted from the output.
-update: Any?(this == null || remove != true)
+/// Cannot be combined with `copy` or `remove = true`. An explicit `null` cannot be expressed, because a Pkl property
+/// set to `null` is omitted from the output.
+update: Any?(this == null || (copy == null && remove != true))
+
+/// A JSONPath ([RFC 9535](https://www.rfc-editor.org/rfc/rfc9535)) expression selecting a single node of the
+/// target document to copy into each target node, following the same rules as `update`.
+///
+/// Combined with `update` and `remove` actions, it can move or rename nodes. Cannot be combined with `update` or
+/// `remove = true`.
+copy: JsonPath?(this == null || remove != true)
 
 /// Whether the target nodes MUST be removed from the map or array they are contained in.
 ///
 /// The spec default is `false`. When unset, the field is omitted from the output.
 remove: Boolean?
+
+/// A JSONPath ([RFC 9535](https://www.rfc-editor.org/rfc/rfc9535)) query. Every query starts with the root
+/// identifier `$`; the rest of the grammar is not checked.
+typealias JsonPath = String(startsWith("$"))
 
 /// Custom properties starting with x- extend Overlay with additional information
 /// or functionality.

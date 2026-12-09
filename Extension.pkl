@@ -3,7 +3,7 @@
 ///
 /// Field names beginning `x-oai-` and `x-oas-` are reserved for uses defined by the OpenAPI Initiative.
 ///
-/// <https://spec.openapis.org/overlay/v1.0.0.html#specification-extensions>
+/// <https://spec.openapis.org/overlay/v1.1.0.html#specification-extensions>
 module overlay.Extension
 
 import "Action.pkl"

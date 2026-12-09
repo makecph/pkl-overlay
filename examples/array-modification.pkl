@@ -20,4 +20,9 @@ actions {
     target = "$.paths.*.get.parameters[?@.name == 'dummy']"
     remove = true
   }
+  new {
+    description = "Remove the `dummy` tag, a primitive array element"
+    target = "$.paths.*.get.tags[?@ == 'dummy']"
+    remove = true
+  }
 }

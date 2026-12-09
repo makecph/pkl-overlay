@@ -1,0 +1,25 @@
+/// The "Move" example of the spec: an update, a copy and a remove rename a path item.
+amends "../Overlay.pkl"
+
+info {
+  title = "Update the path for an API endpoint"
+  version = "1.0.0"
+}
+
+actions {
+  new {
+    target = "$.paths"
+    update {
+      ["/new-items"] {}
+    }
+  }
+  new {
+    target = #"$.paths["/new-items"]"#
+    copy = #"$.paths["/items"]"#
+  }
+  new {
+    target = #"$.paths["/items"]"#
+    remove = true
+    description = #"moves (renames) the "items" path item to "new-items""#
+  }
+}

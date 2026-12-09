@@ -8,16 +8,12 @@ info {
 
 actions {
   new {
-    target = "$.paths['/foo'].get"
-    update {
-      description = "This is the new description"
-    }
+    target = "$.paths['/foo'].get.description"
+    update = "This is the new description"
   }
   new {
-    target = "$.paths['/bar'].get"
-    update {
-      description = "This is the updated description"
-    }
+    target = "$.paths['/bar'].get.description"
+    update = "This is the updated description"
   }
   new {
     target = "$.paths['/bar']"

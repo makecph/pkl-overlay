@@ -3,13 +3,16 @@
 ///
 /// Field names beginning `x-oai-` and `x-oas-` are reserved for uses defined by the OpenAPI Initiative.
 ///
-/// <https://spec.openapis.org/overlay/v1.1.0.html#specification-extensions>
+/// <https://spec.openapis.org/overlay/v1.2.0.html#specification-extensions>
 module overlay.Extension
 
 import "Action.pkl"
 import "ActionFields.pkl"
+import "ActionReference.pkl"
+import "Components.pkl"
 import "Info.pkl"
 import "Overlay.pkl"
+import "ReusableAction.pkl"
 
 /// A string representing the key of an extension.
 typealias Key = String(startsWith("x-"), length > 2)
@@ -20,6 +23,9 @@ hidden converters: Mapping<Class | String, (unknown) -> Any> = new {
   // `target` first, as in the spec, although Action inherits the other fields from ActionFields
   [Action.getClass()] = (it: Action) -> Map("target", it.target) + extractExtensions.apply(it)
   [ActionFields.getClass()] = extractExtensions
+  [ActionReference.getClass()] = extractExtensions
+  [Components.getClass()] = extractExtensions
   [Info.getClass()] = extractExtensions
   [Overlay.getClass()] = extractExtensions
+  [ReusableAction.getClass()] = extractExtensions
 }

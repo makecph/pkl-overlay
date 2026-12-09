@@ -10,7 +10,7 @@
     },
     "package://raw.githubusercontent.com/makecph/pkl-overlay/gh-pages/openapi-overlay@1": {
       "type": "local",
-      "uri": "projectpackage://raw.githubusercontent.com/makecph/pkl-overlay/gh-pages/openapi-overlay@1.1.0-alpha.1",
+      "uri": "projectpackage://raw.githubusercontent.com/makecph/pkl-overlay/gh-pages/openapi-overlay@1.2.0-alpha.1",
       "path": "../.."
     }
   }

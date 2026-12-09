@@ -7,7 +7,7 @@ amends "pkl:test"
 import "pkl:json"
 import "../Info.pkl"
 import "fixtures/Money.pkl"
-import "../examples/minimal-1.1.0.pkl" as minimal
+import "../examples/minimal-1.2.0.pkl" as minimal
 
 local parser = new json.Parser {}
 

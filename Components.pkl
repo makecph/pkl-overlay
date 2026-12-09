@@ -1,0 +1,14 @@
+/// A set of components to reuse across the Overlay document.
+///
+/// <https://spec.openapis.org/overlay/v1.2.0.html#components-object>
+module overlay.Components
+
+import "Extension.pkl"
+import "ReusableAction.pkl"
+
+/// Reusable actions, applied with an [ActionReference][overlay.ActionReference] whose `$ref` points at their key.
+actions: Mapping<String(!isEmpty), ReusableAction>?
+
+/// Custom properties starting with x- extend Overlay with additional information
+/// or functionality.
+hidden extensions: Mapping<Extension.Key, Any>?

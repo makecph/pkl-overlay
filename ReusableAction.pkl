@@ -1,0 +1,25 @@
+/// An action without a target, defined in `components.actions` and applied with an [ActionReference].
+///
+/// A reusable action has no effect unless an [ActionReference] uses it.
+///
+/// <https://spec.openapis.org/overlay/v1.2.0.html#reusable-action-object>
+module overlay.ReusableAction
+
+import "Action.pkl"
+import "ActionFields.pkl"
+import "Extension.pkl"
+
+/// A description of the reusable action itself, for example its purpose or usage.
+///
+/// This is independent of the `description` in `fields`, which describes each action it is applied as.
+///
+/// CommonMark syntax MAY be used for rich text representation.
+@SourceCode { language = "Markdown" }
+description: String?
+
+/// The fields of the action. Every field is optional, and there is no `target`: the [ActionReference] supplies it.
+fields: ActionFields(!(this is Action))?
+
+/// Custom properties starting with x- extend Overlay with additional information
+/// or functionality.
+hidden extensions: Mapping<Extension.Key, Any>?

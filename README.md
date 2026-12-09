@@ -5,7 +5,7 @@ Pkl modules for authoring [OpenAPI Overlay](https://spec.openapis.org/overlay/) 
 [pkl-arazzo](https://github.com/makecph/pkl-arazzo).
 
 ```pkl
-amends "package://raw.githubusercontent.com/makecph/pkl-overlay/gh-pages/openapi-overlay@1.1.0#/Overlay.pkl"
+amends "package://raw.githubusercontent.com/makecph/pkl-overlay/gh-pages/openapi-overlay@1.2.0#/Overlay.pkl"
 
 info {
   title = "Mark GET operations as safe"
@@ -33,7 +33,7 @@ Render it with `pkl eval overlay.pkl` (JSON) or `pkl eval -p pkl.outputFormat=ya
 ## Layout
 
 - `schemas/` – upstream JSON Schemas (one per minor version) and the spec texts (refresh with `scripts/fetch-schemas.sh`)
-- `*.pkl` – one module per Overlay object (`Overlay`, `Info`, `Action`, ...)
+- `*.pkl` – one module per Overlay object (`Overlay`, `Info`, `Action`, `ActionReference`, `ReusableAction`, ...)
 - `examples/` – sample documents that double as tests, most of them taken from the spec
 - `examples/openapi/` – a separate Pkl project that builds `update` values with pkl-pantry, see
   [Typed updates](#typed-updates-with-an-openapi-package)
@@ -54,6 +54,39 @@ The package version tracks the Overlay minor version, `<spec major>.<spec minor>
 
 Each line only accepts its own spec version, because each minor version has its own JSON Schema whose `overlay`
 pattern only matches that version. Library fixes are patch bumps.
+
+## What 1.2 adds over 1.1
+
+Overlay 1.2.0 is a minor release, and its JSON Schema only accepts `overlay: "1.2.x"`, so this line only accepts
+`overlay: "1.2.0"`. Use the `1.1.x` or `1.0.x` package line for earlier documents. Compared to 1.1:
+
+- `$self` identifies the document and is the base URI for relative references such as `extends`. Neither `$self`
+  nor `extends` may contain a fragment.
+- `components.actions` holds **reusable actions**: the fields of an action without a `target`, plus a description of
+  their own. An **action reference** (`new ActionReference { … }` in `actions`) applies one to its own `target`, and
+  its `description` replaces the one in `fields`:
+
+  ```pkl
+  components {
+    actions {
+      ["errorResponse"] {
+        fields { update { ["404"] { description = "Not Found" } } }
+      }
+    }
+  }
+
+  actions {
+    new ActionReference {
+      `$ref` = module.actionRef("errorResponse") // "#/components/actions/errorResponse"
+      target = "$.paths['/items'].get.responses"
+    }
+  }
+  ```
+
+  `new { … }` in `actions` still creates a plain action. `module.actionRef` applies the JSON Pointer
+  encoding the spec requires for names (`~` as `~0`, `/` as `~1`).
+
+`tests/Rules.pkl` covers each of these, and `tests/Versions.pkl` covers version handling.
 
 ## What 1.1 adds over 1.0
 
@@ -78,6 +111,8 @@ The modules enforce some rules that the spec text states but the JSON Schema doe
 - An action sets at most one of `update`, `copy` and `remove = true`. The spec says the others then have no
   effect, so setting more than one is rejected as a mistake. `remove = false` combines with anything.
 - `target` and `copy` must start with `$`. The rest of the JSONPath grammar is not checked.
+- The `$ref` of an action reference must name a reusable action that exists in `components.actions`.
+- `fields` of a reusable action cannot be an `Action` (which has a `target`).
 - Extension keys must start with `x-` and live in the `extensions` mapping of the object they extend.
 
 ## Typed updates with an OpenAPI package

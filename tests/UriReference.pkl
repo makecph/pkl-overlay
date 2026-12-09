@@ -1,4 +1,4 @@
-/// Tests for `Rfc3986.UriReference`, the type of `extends`.
+/// Tests for `Rfc3986.UriReference`, the type of `extends` and `$self`.
 ///
 /// Every rejected case has a counterpart that must be accepted, so the type cannot pass by rejecting everything.
 module overlay.tests.UriReference
@@ -7,7 +7,7 @@ amends "pkl:test"
 
 import "pkl:json"
 import "../Rfc3986.pkl"
-import "../examples/minimal-1.1.0.pkl" as minimal
+import "../examples/minimal-1.2.0.pkl" as minimal
 
 local function check(value: Rfc3986.UriReference): String = value
 

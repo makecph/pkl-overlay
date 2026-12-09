@@ -1,4 +1,5 @@
-/// Tests for the validation rules of Overlay 1.1, in particular `copy`, which is new compared to 1.0.
+/// Tests for the validation rules of Overlay 1.2, in particular reusable actions and `$self`, which are new compared
+/// to 1.1.
 ///
 /// Every `rejected(...)` case has a counterpart that must be accepted, so a rule cannot pass by rejecting
 /// everything. Some rules are stricter than the JSON Schema, see `docs/adr/0002-stricter-than-the-schema.md`.
@@ -7,7 +8,10 @@ module overlay.tests.Rules
 amends "pkl:test"
 
 import "../Action.pkl"
-import "../examples/minimal-1.1.0.pkl" as minimal
+import "../ActionFields.pkl"
+import "../ActionReference.pkl"
+import "../ReusableAction.pkl"
+import "../examples/minimal-1.2.0.pkl" as minimal
 
 local function withAction(action: Action): Module = (minimal) { actions { [0] = action } }
 
@@ -15,6 +19,19 @@ local function withAction(action: Action): Module = (minimal) { actions { [0] = 
 local function rejected(doc: Module): Boolean = module.catchOrNull(() -> doc.output.text) != null
 
 local base: Action = new { target = "$.info" }
+
+local reusable: ReusableAction = new { fields { update { ["x-reused"] = true } } }
+
+/// A document with the reusable action [reusable] stored under [name] and one reference to [ref].
+local function withReference(name: String, ref: String): Module = (minimal) {
+  components { actions { [name] = reusable } }
+  actions { [0] = new ActionReference { `$ref` = ref; target = "$.info" } }
+}
+
+local function withReusable(action: ReusableAction): Module = (minimal) {
+  components { actions { ["a"] = action } }
+  actions { [0] = new ActionReference { `$ref` = "#/components/actions/a"; target = "$.info" } }
+}
 
 facts {
   ["an overlay needs at least one action"] {
@@ -91,5 +108,82 @@ facts {
     rejected((minimal) { extensions { ["x-"] = 1 } })
     rejected((minimal) { info { extensions { ["y-a"] = 1 } } })
     rejected(withAction((base) { remove = true; extensions { ["a"] = 1 } }))
+  }
+
+  ["$self must not contain a fragment"] {
+    !rejected((minimal) { `$self` = "https://example.com/a.overlay.yaml" })
+    !rejected((minimal) { `$self` = "../a.overlay.yaml" })
+    !rejected((minimal) { `$self` = "urn:uuid:6e8bc430-9c3a-11d9-9669-0800200c9a66" })
+    rejected((minimal) { `$self` = "https://example.com/a.overlay.yaml#frag" })
+    rejected((minimal) { `$self` = "a overlay.yaml" })
+  }
+
+  ["extends must not contain a fragment"] {
+    !rejected((minimal) { `extends` = "https://example.com/openapi.yaml" })
+    rejected((minimal) { `extends` = "https://example.com/openapi.yaml#/paths" })
+  }
+
+  ["an action reference points at an existing reusable action"] {
+    !rejected(withReference("errorResponse", "#/components/actions/errorResponse"))
+    rejected(withReference("errorResponse", "#/components/actions/other"))
+    // no components at all
+    rejected((minimal) { actions { [0] = new ActionReference { `$ref` = "#/components/actions/a"; target = "$" } } })
+  }
+
+  ["action reference names are JSON Pointer encoded"] {
+    !rejected(withReference("a/b", "#/components/actions/a~1b"))
+    !rejected(withReference("a~b", "#/components/actions/a~0b"))
+    // the unencoded name does not match the pattern, or names another key
+    rejected(withReference("a/b", "#/components/actions/a/b"))
+    rejected(withReference("a~1b", "#/components/actions/a~1b"))
+    rejected(withReference("a~b", "#/components/actions/a~b"))
+  }
+
+  ["pointerTo encodes a reusable action name"] {
+    ActionReference.pointerTo("errorResponse") == "#/components/actions/errorResponse"
+    ActionReference.pointerTo("a/b~c") == "#/components/actions/a~1b~0c"
+    !rejected(withReference("a/b~c", ActionReference.pointerTo("a/b~c")))
+    minimal.actionRef("a/b~c") == "#/components/actions/a~1b~0c"
+  }
+
+  ["an action reference $ref matches the schema pattern"] {
+    for (ref in List("components/actions/a", "#/components/actions/", "#/components/a", "https://x/#/components/actions/a")) {
+      rejected((minimal) {
+        components { actions { ["a"] = reusable } }
+        actions { [0] = new ActionReference { `$ref` = ref; target = "$" } }
+      })
+    }
+  }
+
+  ["an action reference needs a target starting with $"] {
+    rejected((minimal) {
+      components { actions { ["a"] = reusable } }
+      actions { [0] = new ActionReference { `$ref` = "#/components/actions/a" } }
+    })
+    rejected((minimal) {
+      components { actions { ["a"] = reusable } }
+      actions { [0] = new ActionReference { `$ref` = "#/components/actions/a"; target = "info" } }
+    })
+  }
+
+  ["reusable action fields follow the action rules, without a target"] {
+    !rejected(withReusable(new ReusableAction {}))
+    !rejected(withReusable(new ReusableAction { fields { remove = true } }))
+    !rejected(withReusable(new ReusableAction { fields { copy = "$.servers" } }))
+    rejected(withReusable(new ReusableAction { fields { remove = true; update { a = 1 } } }))
+    rejected(withReusable(new ReusableAction { fields { copy = "$.servers"; update { a = 1 } } }))
+    rejected(withReusable(new ReusableAction { fields = new Action { target = "$"; remove = true } }))
+    !rejected(withReusable(new ReusableAction { fields = new ActionFields { remove = true } }))
+  }
+
+  ["reusable action names are not empty"] {
+    rejected((minimal) { components { actions { [""] = reusable } } })
+  }
+
+  ["components and reusable actions take extensions"] {
+    !rejected((withReference("a", "#/components/actions/a")) {
+      components { extensions { ["x-a"] = 1 }; actions { ["a"] { extensions { ["x-b"] = 2 } } } }
+    })
+    rejected((minimal) { components { extensions { ["a"] = 1 } } })
   }
 }

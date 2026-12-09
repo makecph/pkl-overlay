@@ -1,0 +1,36 @@
+/// Applies a [ReusableAction] defined in `components.actions` to a target of its own.
+///
+/// The overlay rejects a reference whose reusable action does not exist.
+///
+/// <https://spec.openapis.org/overlay/v1.2.0.html#reusable-action-reference-object>
+module overlay.ActionReference
+
+import "ActionFields.pkl"
+import "Extension.pkl"
+
+/// A same-document reference to a reusable action, `#/components/actions/<name>`.
+///
+/// The name is a JSON Pointer token, so `~` MUST be written as `~0` and `/` as `~1`. Use [pointerTo] to build it.
+`$ref`: String(matches(Regex(#"#/components/actions/(?:[^~/]|~0|~1)+"#)))
+
+/// A JSONPath ([RFC 9535](https://www.rfc-editor.org/rfc/rfc9535)) expression selecting nodes in the target
+/// document.
+target: ActionFields.JsonPath
+
+/// A description of the action.
+///
+/// When set, it is used instead of the `description` in the `fields` of the referenced reusable action.
+///
+/// CommonMark syntax MAY be used for rich text representation.
+@SourceCode { language = "Markdown" }
+description: String?
+
+/// Custom properties starting with x- extend Overlay with additional information
+/// or functionality.
+hidden extensions: Mapping<Extension.Key, Any>?
+
+/// The key in `components.actions` that `$ref` points to, with its JSON Pointer encoding removed.
+function actionName(): String = `$ref`.drop("#/components/actions/".length).replaceAll("~1", "/").replaceAll("~0", "~")
+
+/// The `$ref` for the reusable action stored under [name] in `components.actions`, encoded as a JSON Pointer.
+function pointerTo(name: String): String = "#/components/actions/" + name.replaceAll("~", "~0").replaceAll("/", "~1")

@@ -3,7 +3,7 @@
 /// At most one of `update`, `copy` and `remove = true` may be set. The spec says the others have no effect then, so
 /// setting more than one is rejected as a mistake, although the JSON Schema allows it.
 ///
-/// <https://spec.openapis.org/overlay/v1.1.0.html#action-object>
+/// <https://spec.openapis.org/overlay/v1.2.0.html#action-object>
 open module overlay.ActionFields
 
 import "Extension.pkl"

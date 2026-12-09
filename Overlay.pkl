@@ -1,23 +1,32 @@
 /// The root of an [Overlay](https://spec.openapis.org/overlay/) document: an ordered list of actions that change a
 /// target document, such as an OpenAPI description.
 ///
-/// This module follows version 1.1.x of the Overlay Specification.
+/// This module follows version 1.2.x of the Overlay Specification.
 ///
-/// <https://spec.openapis.org/overlay/v1.1.0.html#overlay-object>
+/// <https://spec.openapis.org/overlay/v1.2.0.html#overlay-object>
 open module overlay.Overlay
 
+import "Components.pkl"
 import "Extension.pkl"
 import "Info.pkl"
 import "Action.pkl" as _Action
 import "ActionFields.pkl" as _ActionFields
+import "ActionReference.pkl" as _ActionReference
+import "ReusableAction.pkl" as _ReusableAction
 import "Rfc3986.pkl" as _Rfc3986
 
 /// This string MUST be the version number of the Overlay Specification that the Overlay document uses.
 ///
 /// The `overlay` field SHOULD be used by tooling to interpret the Overlay document. This package tracks the
-/// Overlay minor version: package versions `1.1.x` implement Overlay 1.1 (the 1.1.0 release). Use a `1.0.x` or
-/// `1.2.x` package version for other versions of the spec.
-overlay: "1.1.0" = "1.1.0"
+/// Overlay minor version: package versions `1.2.x` implement Overlay 1.2 (the 1.2.0 release). Use a `1.0.x` or
+/// `1.1.x` package version for earlier versions of the spec.
+overlay: "1.2.0" = "1.2.0"
+
+/// A URI-reference that identifies this document, used as its base URI for resolving relative references such as
+/// `extends`.
+///
+/// MUST NOT contain a fragment.
+`$self`: _Rfc3986.UriReference(!contains("#"))?
 
 /// Provides metadata about the Overlay.
 info: Info
@@ -25,13 +34,24 @@ info: Info
 /// A URI reference that identifies the target document (such as an OpenAPI document) this overlay applies to.
 ///
 /// Where no `extends` is provided, it is the responsibility of tooling to apply the Overlay to the appropriate
-/// target document(s).
-`extends`: _Rfc3986.UriReference?
+/// target document(s). A relative reference is resolved against `$self` when it is set.
+///
+/// MUST NOT contain a fragment.
+`extends`: _Rfc3986.UriReference(!contains("#"))?
 
 /// An ordered list of actions to be applied to the target document.
 ///
-/// The actions MUST be applied in sequential order, each to the result of the previous one.
-actions: Listing<Action>(!isEmpty, isDistinct)
+/// The actions MUST be applied in sequential order, each to the result of the previous one. An
+/// [ActionReference] applies a reusable action from `components.actions`, which MUST exist. `new { … }` creates an
+/// [Action]; write `new ActionReference { … }` for a reference.
+actions: Listing<*Action | ActionReference>(
+  !isEmpty,
+  isDistinct,
+  every((it) -> !(it is ActionReference) || components?.actions?.containsKey(it.actionName()) == true)
+)
+
+/// A set of components to reuse across the Overlay document.
+components: Components?
 
 /// Custom properties starting with x- extend Overlay with additional information
 /// or functionality.
@@ -44,9 +64,17 @@ hidden extensions: Mapping<Extension.Key, Any>?
 /// any OpenAPI package, so it works with every version of the target document.
 hidden updateConverters: Mapping<Class | String, (unknown) -> Any> = new {}
 
+/// The `$ref` of an [ActionReference] to the reusable action stored under [name] in `components.actions`, with the
+/// JSON Pointer encoding the spec requires (`~` as `~0`, `/` as `~1`).
+///
+/// Inside an object body, call it as `module.actionRef("name")`.
+function actionRef(name: String): String = _ActionReference.pointerTo(name)
+
 // re-export types so they are available without import
 typealias Action = _Action
 typealias ActionFields = _ActionFields
+typealias ActionReference = _ActionReference
+typealias ReusableAction = _ReusableAction
 typealias JsonPath = _ActionFields.JsonPath
 typealias UriReference = _Rfc3986.UriReference
 

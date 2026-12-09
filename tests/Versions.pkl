@@ -1,13 +1,13 @@
-/// Tests for the Overlay spec version this package line supports, 1.1.0.
+/// Tests for the Overlay spec version this package line supports, 1.2.0.
 ///
-/// Overlay 1.0 and 1.2 documents are produced by the `1.0.x` and `1.2.x` package lines, so they are rejected.
+/// Overlay 1.0 and 1.1 documents are produced by the `1.0.x` and `1.1.x` package lines, so they are rejected.
 module overlay.tests.Versions
 
 amends "pkl:test"
 
 import "pkl:json"
 import "../examples/targeted.pkl" as withoutExplicitVersion
-import "../examples/minimal-1.1.0.pkl" as minimal
+import "../examples/minimal-1.2.0.pkl" as minimal
 
 local parser = new json.Parser {}
 
@@ -16,16 +16,16 @@ local function parse(doc: Module): Dynamic = parser.parse(doc.output.text)
 local function rejected(doc: Module): Boolean = module.catchOrNull(() -> doc.output.text) != null
 
 facts {
-  ["the document declares overlay 1.1.0"] {
-    parse(minimal).overlay == "1.1.0"
+  ["the document declares overlay 1.2.0"] {
+    parse(minimal).overlay == "1.2.0"
   }
 
-  ["overlay defaults to 1.1.0 when unset"] {
-    parse(withoutExplicitVersion).overlay == "1.1.0"
+  ["overlay defaults to 1.2.0 when unset"] {
+    parse(withoutExplicitVersion).overlay == "1.2.0"
   }
 
   ["other versions are rejected"] {
-    for (unsupported in List("1.0.0", "1.2.0", "1.1", "1.1.1", "2.0.0", "")) {
+    for (unsupported in List("1.0.0", "1.1.0", "1.2", "1.2.1", "2.0.0", "")) {
       rejected((minimal) { overlay = unsupported })
     }
   }

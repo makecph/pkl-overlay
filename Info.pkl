@@ -2,7 +2,7 @@
 ///
 /// The metadata MAY be used by tooling as required.
 ///
-/// <https://spec.openapis.org/overlay/v1.1.0.html#info-object>
+/// <https://spec.openapis.org/overlay/v1.2.0.html#info-object>
 module overlay.Info
 
 import "Extension.pkl"

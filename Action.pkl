@@ -3,7 +3,7 @@
 /// If the target selects zero nodes, the action succeeds without changing the target document. If it selects two or
 /// more nodes for an `update` or `copy`, they MUST be all objects, all arrays or all primitives.
 ///
-/// <https://spec.openapis.org/overlay/v1.1.0.html#action-object>
+/// <https://spec.openapis.org/overlay/v1.2.0.html#action-object>
 module overlay.Action
 
 extends "ActionFields.pkl"

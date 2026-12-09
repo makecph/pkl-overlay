@@ -1,0 +1,50 @@
+/// The "Reusable Action Reference" example of the spec: one reusable action applied to two targets.
+amends "../Overlay.pkl"
+
+`$self` = "https://example.com/overlays/error-responses.overlay.yaml"
+
+info {
+  title = "Use reusable actions to insert error responses"
+  version = "1.0.0"
+}
+
+`extends` = "../openapi/example.yaml"
+
+components {
+  actions {
+    ["errorResponse"] {
+      description = "Adds an error response to the operation"
+      fields {
+        update {
+          ["404"] {
+            description = "Not Found"
+            content {
+              ["application/json"] {
+                schema {
+                  type = "object"
+                  properties {
+                    message {
+                      type = "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+actions {
+  new ActionReference {
+    `$ref` = "#/components/actions/errorResponse"
+    target = "$.paths['/items'].get.responses"
+  }
+  new ActionReference {
+    `$ref` = module.actionRef("errorResponse")
+    target = "$.paths['/some-items'].delete.responses"
+    description = "Adds a 404 response to the delete operation"
+  }
+}

@@ -165,7 +165,8 @@ To release, on the branch of the line:
 
 1. Make sure everything to release is committed, and that fixes meant for several lines are on all their branches
    (see [Branches and cherry-picking](#branches-and-cherry-picking)).
-2. Bump `version` in `PklProject` and commit.
+2. Bump `version` in `PklProject`, run `pkl project resolve examples/openapi` (that project depends on the package
+   in the working tree, and its tests fail while its `PklProject.deps.json` names the old version), and commit.
 3. Tag the commit `v<version>` and push the tag, for example
    `git tag v1.2.0-alpha.1 && git push origin v1.2.0-alpha.1`.
 4. Watch the run in the repository's Actions tab, then check the release page. A quick check that the package

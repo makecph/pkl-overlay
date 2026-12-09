@@ -1,0 +1,6 @@
+/// A stand-in for a module of another Pkl package (such as pkl-pantry's OpenAPI modules) used as an `update` value.
+module overlay.tests.fixtures.Money
+
+amount: Int
+
+currency: String

@@ -1,0 +1,25 @@
+/// Run from `examples/openapi/` with `pkl test tests/Typed.pkl`.
+module overlay.examples.openapi.tests.Typed
+
+amends "pkl:test"
+
+import "pkl:json"
+import "../typed-updates.pkl" as typed
+
+local parser = new json.Parser {}
+
+local doc = parser.parse(typed.output.text)
+
+facts {
+  ["pantry objects render as plain OpenAPI"] {
+    doc.actions[0].update.summary == "List all pets"
+    doc.actions[0].update.responses.getProperty("404").description == "The resource was not found"
+    doc.actions[1].update.name == "limit"
+    doc.actions[1].update.schema.format == "int32"
+  }
+
+  ["OpenAPI extensions are flattened"] {
+    doc.actions[2].update.getProperty("x-internal") == true
+    doc.actions[2].update.getPropertyOrNull("extensions") == null
+  }
+}

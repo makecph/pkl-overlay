@@ -1,0 +1,33 @@
+/// The fields of an [Action][overlay.Action] that say what happens to the target nodes: everything except `target`.
+///
+/// At most one of `update` and `remove = true` may be set. The spec says `update` has no effect when `remove` is
+/// `true`, so setting both is rejected as a mistake, although the JSON Schema allows it.
+///
+/// <https://spec.openapis.org/overlay/v1.0.0.html#action-object>
+open module overlay.ActionFields
+
+import "Extension.pkl"
+
+/// A description of the action.
+///
+/// CommonMark syntax MAY be used for rich text representation.
+@SourceCode { language = "Markdown" }
+description: String?
+
+/// The value to apply to each target node.
+///
+/// If the target selects an object node, this MUST be an object with the properties and values to merge with the
+/// selected node. If the target selects an array, this MUST be an entry to append to the array.
+///
+/// Cannot be combined with `remove = true`. An explicit `null` cannot be expressed, because a Pkl property set to
+/// `null` is omitted from the output.
+update: Any?(this == null || remove != true)
+
+/// Whether the target nodes MUST be removed from the map or array they are contained in.
+///
+/// The spec default is `false`. When unset, the field is omitted from the output.
+remove: Boolean?
+
+/// Custom properties starting with x- extend Overlay with additional information
+/// or functionality.
+hidden extensions: Mapping<Extension.Key, Any>?

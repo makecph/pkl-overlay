@@ -1,0 +1,34 @@
+/// The "Structured Overlay" example of the spec: a single action on the root that mirrors the structure of the
+/// target document.
+amends "../Overlay.pkl"
+
+info {
+  title = "Structured Overlay"
+  version = "1.0.0"
+}
+
+actions {
+  new {
+    target = "$" // Root of document
+    update {
+      info {
+        ["x-overlay-applied"] = "structured-overlay"
+      }
+      paths {
+        ["/"] {
+          summary = "The root resource"
+          get {
+            summary = "Retrieve the root resource"
+            ["x-rate-limit"] = 100
+          }
+        }
+        ["/pets"] {
+          get {
+            summary = "Retrieve a list of pets"
+            ["x-rate-limit"] = 100
+          }
+        }
+      }
+    }
+  }
+}

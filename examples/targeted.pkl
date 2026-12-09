@@ -1,0 +1,31 @@
+/// The "Targeted Overlay" example of the spec: small updates, each with its own target.
+amends "../Overlay.pkl"
+
+info {
+  title = "Targeted Overlay"
+  version = "1.0.0"
+}
+
+actions {
+  new {
+    target = "$.paths['/foo'].get"
+    update {
+      description = "This is the new description"
+    }
+  }
+  new {
+    target = "$.paths['/bar'].get"
+    update {
+      description = "This is the updated description"
+    }
+  }
+  new {
+    target = "$.paths['/bar']"
+    update {
+      post {
+        description = "This is an updated description of a child object"
+        ["x-safe"] = false
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+/// The "Traits" example of the spec: the target document marks operations with `x-oai-traits`, and the overlay
+/// adds the paging parameters wherever the `paged` trait is applied.
+amends "../Overlay.pkl"
+
+info {
+  title = "Apply Traits"
+  version = "1.0.0"
+}
+
+`extends` = "./paged-api.yaml"
+
+actions {
+  new {
+    target = "$.paths.*.get[?@.x-oai-traits.paged]"
+    update {
+      parameters {
+        new {
+          name = "top"
+          `in` = "query"
+          schema { type = "integer" }
+        }
+        new {
+          name = "skip"
+          `in` = "query"
+          schema { type = "integer" }
+        }
+      }
+    }
+  }
+}

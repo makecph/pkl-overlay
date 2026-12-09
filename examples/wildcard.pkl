@@ -1,0 +1,24 @@
+/// The "Wildcard Overlay" example of the spec: one action applied to many target nodes.
+amends "../Overlay.pkl"
+
+info {
+  title = "Update many objects at once"
+  version = "1.0.0"
+}
+
+actions {
+  new {
+    target = "$.paths.*.get"
+    update {
+      ["x-safe"] = true
+    }
+  }
+  new {
+    target = "$.paths.*.get.parameters[?@.name=='filter' && @.in=='query']"
+    update {
+      schema {
+        ["$ref"] = "/components/schemas/filterSchema"
+      }
+    }
+  }
+}

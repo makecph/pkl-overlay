@@ -1,0 +1,23 @@
+/// The "Array Modification" examples of the spec: append an entry to arrays, then remove matching entries.
+amends "../Overlay.pkl"
+
+info {
+  title = "Add and remove array elements"
+  version = "1.0.0"
+}
+
+actions {
+  new {
+    description = "Add a `newParam` query parameter to every GET operation"
+    target = "$.paths.*.get.parameters"
+    update {
+      name = "newParam"
+      `in` = "query"
+    }
+  }
+  new {
+    description = "Remove the `dummy` parameter"
+    target = "$.paths.*.get.parameters[?@.name == 'dummy']"
+    remove = true
+  }
+}

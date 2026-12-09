@@ -1,0 +1,23 @@
+/// Modules for describing [Overlay](https://spec.openapis.org/overlay/) v1.0 documents
+amends "pkl:Project"
+
+package {
+  name = "openapi-overlay"
+  baseUri = "package://raw.githubusercontent.com/makecph/pkl-overlay/gh-pages/\(name)"
+  version = "1.0.0-alpha.1"
+  packageZipUrl = "https://github.com/makecph/pkl-overlay/releases/download/v\(version)/\(name)@\(version).zip"
+  license = "Apache-2.0"
+  authors { "oss@makecph.com" }
+  description = "Pkl modules for describing OpenAPI Overlay documents"
+  exclude {
+    "examples/**"
+    "tests/**"
+    "scripts/**"
+    "schemas/**"
+    "docs/**"
+    "GLOSSARY.md"
+  }
+  issueTracker = "https://github.com/makecph/pkl-overlay/issues"
+  sourceCode = "https://github.com/makecph/pkl-overlay"
+  sourceCodeUrlScheme = "https://github.com/makecph/pkl-overlay/blob/v\(version)%{path}#L%{line}-%{endLine}"
+}

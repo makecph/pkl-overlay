@@ -1,0 +1,94 @@
+/// Tests for `Rfc3986.UriReference`, the type of `extends`.
+///
+/// Every rejected case has a counterpart that must be accepted, so the type cannot pass by rejecting everything.
+module overlay.tests.UriReference
+
+amends "pkl:test"
+
+import "pkl:json"
+import "../Rfc3986.pkl"
+import "../examples/minimal-1.0.0.pkl" as minimal
+
+local function check(value: Rfc3986.UriReference): String = value
+
+/// `true` if `value` is not a URI-reference.
+local function invalid(value: String): Boolean = module.catchOrNull(() -> check(value)) != null
+
+local function withExtends(value: String): Module = (minimal) { `extends` = value }
+
+local function rejected(doc: Module): Boolean = module.catchOrNull(() -> doc.output.text) != null
+
+local parser = new json.Parser {}
+
+facts {
+  ["relative references are accepted"] {
+    for (value in List(
+      "./openapi.yaml",
+      "../specs/petstore.yaml",
+      "openapi.yaml",
+      "specs/a:b.yaml", // a colon after the first segment
+      "/absolute/path.yaml",
+      "//example.com/openapi.yaml",
+      "?query",
+      "#fragment",
+      "a%20b.yaml",
+      "" // the containing document
+    )) {
+      !invalid(value)
+    }
+  }
+
+  ["absolute URIs are accepted"] {
+    for (value in List(
+      "https://example.com/openapi.yaml",
+      "https://user:pass@example.com:8443/a/b?x=1&y=2#/paths/~1pets",
+      "http://[::1]:8080/openapi.yaml",
+      "http://[v1.fe80::a+en1]/openapi.yaml",
+      "http://192.0.2.1/openapi.yaml",
+      "file:///tmp/openapi.yaml",
+      "urn:isbn:0451450523",
+      "mailto:api@example.com",
+      "x:y/../:z"
+    )) {
+      !invalid(value)
+    }
+  }
+
+  ["strings outside the URI-reference grammar are rejected"] {
+    for (value in List(
+      "open api.yaml", // space
+      "openapi.yaml ", // trailing space
+      "%zz.yaml", // malformed percent-encoding
+      "%2.yaml",
+      #"specs\openapi.yaml"#, // backslash
+      "a#b#c", // two fragments
+      "1a:b", // a colon in the first segment of a relative path
+      ":openapi.yaml",
+      "https://exa mple.com/",
+      "http://[zz]/openapi.yaml", // not an IP literal
+      "http://example.com:80a/", // non-numeric port
+      "https://example.com/<x>",
+      "https://example.com/{x}",
+      "a|b",
+      "café.yaml", // non-ASCII must be percent-encoded
+      "line\nbreak"
+    )) {
+      invalid(value)
+    }
+  }
+
+  ["extends can be an absolute URI or a relative reference"] {
+    for (value in List(
+      "./tictactoe.yaml",
+      "../specs/petstore.yaml",
+      "https://raw.githubusercontent.com/OAI/learn.openapis.org/refs/heads/main/examples/v3.1/tictactoe.yaml"
+    )) {
+      parser.parse(withExtends(value).output.text).`extends` == value
+    }
+  }
+
+  ["extends must be a URI-reference"] {
+    rejected(withExtends("open api.yaml"))
+    rejected(withExtends("1a:b"))
+  }
+}

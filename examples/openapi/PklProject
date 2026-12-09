@@ -1,0 +1,13 @@
+/// Shows how to build `update` values with an OpenAPI Pkl package. It is kept out of the `openapi-overlay` package,
+/// which does not depend on any OpenAPI package, so that overlays are not tied to one OpenAPI version.
+amends "pkl:Project"
+
+dependencies {
+  // This package in the working tree
+  ["overlay"] = import("../../PklProject")
+  // pkl-pantry's OpenAPI package, which models OpenAPI 3.0.3. Use any other OpenAPI Pkl package that matches the
+  // target document the same way.
+  ["openapis"] {
+    uri = "package://pkg.pkl-lang.org/pkl-pantry/org.openapis.v3@2.2.0"
+  }
+}

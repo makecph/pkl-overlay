@@ -1,0 +1,25 @@
+/// The Extension object represents the possibility of adding additional data
+/// to extend the specification at certain points.
+///
+/// Field names beginning `x-oai-` and `x-oas-` are reserved for uses defined by the OpenAPI Initiative.
+///
+/// <https://spec.openapis.org/overlay/v1.0.0.html#specification-extensions>
+module overlay.Extension
+
+import "Action.pkl"
+import "ActionFields.pkl"
+import "Info.pkl"
+import "Overlay.pkl"
+
+/// A string representing the key of an extension.
+typealias Key = String(startsWith("x-"), length > 2)
+
+hidden converters: Mapping<Class | String, (unknown) -> Any> = new {
+  local extractExtensions = (it: Module) ->
+    it.toMap().filter((_, v) -> v != null) + (it.getProperty("extensions") ?? Map()).toMap()
+  // `target` first, as in the spec, although Action inherits the other fields from ActionFields
+  [Action.getClass()] = (it: Action) -> Map("target", it.target) + extractExtensions.apply(it)
+  [ActionFields.getClass()] = extractExtensions
+  [Info.getClass()] = extractExtensions
+  [Overlay.getClass()] = extractExtensions
+}

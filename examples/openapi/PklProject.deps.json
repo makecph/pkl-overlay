@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "resolvedDependencies": {
+    "package://pkg.pkl-lang.org/pkl-pantry/org.openapis.v3@2": {
+      "type": "remote",
+      "uri": "projectpackage://pkg.pkl-lang.org/pkl-pantry/org.openapis.v3@2.2.0",
+      "checksums": {
+        "sha256": "fdf552ce26297e50322c464ae514c9196b452b2843b0b1d4ca0da51c519efad5"
+      }
+    },
+    "package://raw.githubusercontent.com/makecph/pkl-overlay/gh-pages/openapi-overlay@1": {
+      "type": "local",
+      "uri": "projectpackage://raw.githubusercontent.com/makecph/pkl-overlay/gh-pages/openapi-overlay@1.0.0-alpha.1",
+      "path": "../.."
+    }
+  }
+}

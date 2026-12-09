@@ -1,0 +1,72 @@
+/// Tests for the validation rules of Overlay 1.0.
+///
+/// Every `rejected(...)` case has a counterpart that must be accepted, so a rule cannot pass by rejecting
+/// everything. Some rules are stricter than the JSON Schema, see `docs/adr/0002-stricter-than-the-schema.md`.
+module overlay.tests.Rules
+
+amends "pkl:test"
+
+import "../Action.pkl"
+import "../examples/minimal-1.0.0.pkl" as minimal
+
+local function withAction(action: Action): Module = (minimal) { actions { [0] = action } }
+
+/// `true` if rendering the document fails.
+local function rejected(doc: Module): Boolean = module.catchOrNull(() -> doc.output.text) != null
+
+local base: Action = new { target = "$.info" }
+
+facts {
+  ["an overlay needs at least one action"] {
+    !rejected(minimal)
+    rejected((minimal) { actions = new {} })
+  }
+
+  ["actions must be distinct"] {
+    !rejected((minimal) { actions { (base) { remove = true } } })
+    rejected((minimal) { actions { [0] = (base) { remove = true }; (base) { remove = true } } })
+  }
+
+  ["info needs a title and a version"] {
+    rejected((minimal) { info { title = null } })
+    rejected((minimal) { info { version = null } })
+  }
+
+  ["a target is a JSONPath starting with $"] {
+    for (path in List("$", "$.paths", "$.paths['/pets'].get", "$..description", "$.paths.*.get[?@.x-safe]")) {
+      !rejected(withAction((base) { target = path; remove = true }))
+    }
+    for (path in List("", "paths", "/paths/~1pets", " $.paths", "@.paths")) {
+      rejected(withAction((base) { target = path; remove = true }))
+    }
+  }
+
+  ["an action needs a target"] {
+    rejected(withAction(new Action { remove = true }))
+  }
+
+  ["update and remove = true cannot be combined"] {
+    !rejected(withAction((base) { update { a = 1 } }))
+    !rejected(withAction((base) { remove = true }))
+    !rejected(withAction((base) { update { a = 1 }; remove = false }))
+    rejected(withAction((base) { update { a = 1 }; remove = true }))
+  }
+
+  ["update can be any value"] {
+    for (value in List("text", 1, 1.5, true, List(1, 2))) {
+      !rejected(withAction((base) { update = value }))
+    }
+    !rejected(withAction((base) { update = new Listing { "a"; "b" } }))
+    !rejected(withAction((base) { update = new Mapping { ["/pets"] { summary = "Pets" } } }))
+  }
+
+  ["extension keys start with x-"] {
+    !rejected((minimal) { extensions { ["x-a"] = 1 } })
+    !rejected((minimal) { info { extensions { ["x-a"] = null } } })
+    !rejected(withAction((base) { remove = true; extensions { ["x-a"] = new Dynamic { b = 1 } } }))
+    rejected((minimal) { extensions { ["a"] = 1 } })
+    rejected((minimal) { extensions { ["x-"] = 1 } })
+    rejected((minimal) { info { extensions { ["y-a"] = 1 } } })
+    rejected(withAction((base) { remove = true; extensions { ["a"] = 1 } }))
+  }
+}

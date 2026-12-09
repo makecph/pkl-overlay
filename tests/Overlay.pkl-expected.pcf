@@ -1,0 +1,185 @@
+examples {
+  ["array-modification"] {
+    """
+    {
+      "overlay": "1.0.0",
+      "info": {
+        "title": "Add and remove array elements",
+        "version": "1.0.0"
+      },
+      "actions": [
+        {
+          "target": "$.paths.*.get.parameters",
+          "description": "Add a `newParam` query parameter to every GET operation",
+          "update": {
+            "name": "newParam",
+            "in": "query"
+          }
+        },
+        {
+          "target": "$.paths.*.get.parameters[?@.name == 'dummy']",
+          "description": "Remove the `dummy` parameter",
+          "remove": true
+        }
+      ]
+    }
+    
+    """
+  }
+  ["minimal-1.0.0"] {
+    """
+    {
+      "overlay": "1.0.0",
+      "info": {
+        "title": "Minimal Overlay document",
+        "version": "1.0.0"
+      },
+      "actions": [
+        {
+          "target": "$.info",
+          "update": {
+            "description": "Updated by an overlay"
+          }
+        }
+      ]
+    }
+    
+    """
+  }
+  ["structured"] {
+    """
+    {
+      "overlay": "1.0.0",
+      "info": {
+        "title": "Structured Overlay",
+        "version": "1.0.0"
+      },
+      "actions": [
+        {
+          "target": "$",
+          "update": {
+            "info": {
+              "x-overlay-applied": "structured-overlay"
+            },
+            "paths": {
+              "/": {
+                "summary": "The root resource",
+                "get": {
+                  "summary": "Retrieve the root resource",
+                  "x-rate-limit": 100
+                }
+              },
+              "/pets": {
+                "get": {
+                  "summary": "Retrieve a list of pets",
+                  "x-rate-limit": 100
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+    
+    """
+  }
+  ["targeted"] {
+    """
+    {
+      "overlay": "1.0.0",
+      "info": {
+        "title": "Targeted Overlay",
+        "version": "1.0.0"
+      },
+      "actions": [
+        {
+          "target": "$.paths['/foo'].get",
+          "update": {
+            "description": "This is the new description"
+          }
+        },
+        {
+          "target": "$.paths['/bar'].get",
+          "update": {
+            "description": "This is the updated description"
+          }
+        },
+        {
+          "target": "$.paths['/bar']",
+          "update": {
+            "post": {
+              "description": "This is an updated description of a child object",
+              "x-safe": false
+            }
+          }
+        }
+      ]
+    }
+    
+    """
+  }
+  ["traits"] {
+    """
+    {
+      "overlay": "1.0.0",
+      "info": {
+        "title": "Apply Traits",
+        "version": "1.0.0"
+      },
+      "extends": "./paged-api.yaml",
+      "actions": [
+        {
+          "target": "$.paths.*.get[?@.x-oai-traits.paged]",
+          "update": {
+            "parameters": [
+              {
+                "name": "top",
+                "in": "query",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              {
+                "name": "skip",
+                "in": "query",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+    
+    """
+  }
+  ["wildcard"] {
+    """
+    {
+      "overlay": "1.0.0",
+      "info": {
+        "title": "Update many objects at once",
+        "version": "1.0.0"
+      },
+      "actions": [
+        {
+          "target": "$.paths.*.get",
+          "update": {
+            "x-safe": true
+          }
+        },
+        {
+          "target": "$.paths.*.get.parameters[?@.name=='filter' && @.in=='query']",
+          "update": {
+            "schema": {
+              "$ref": "/components/schemas/filterSchema"
+            }
+          }
+        }
+      ]
+    }
+    
+    """
+  }
+}

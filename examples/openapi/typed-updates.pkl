@@ -1,0 +1,55 @@
+/// An overlay whose `update` values are built with the OpenAPI modules of pkl-pantry, so they are type-checked
+/// against OpenAPI 3.0.3. `updateConverters` lets them render as plain OpenAPI.
+amends "@overlay/Overlay.pkl"
+
+import "@openapis/Extension.pkl" as openapi
+import "@openapis/HTTPResponse.pkl"
+import "@openapis/Operation.pkl"
+import "@openapis/Parameter.pkl"
+import "@openapis/Response.pkl"
+import "@openapis/Schema.pkl"
+
+updateConverters = openapi.converters
+
+info {
+  title = "Typed updates with pkl-pantry"
+  version = "1.0.0"
+}
+
+`extends` = "./petstore.yaml"
+
+local notFound = new Response {
+  description = "The resource was not found"
+}
+
+actions {
+  new {
+    description = "Document the listing operation"
+    target = "$.paths['/pets'].get"
+    update = new Operation {
+      summary = "List all pets"
+      responses {
+        [HTTPResponse.NotFound] = notFound
+      }
+    }
+  }
+  new {
+    description = "Add a paging parameter to every GET operation"
+    target = "$.paths.*.get.parameters"
+    update = new Parameter {
+      name = "limit"
+      `in` = "query"
+      schema { type = "integer"; format = "int32" }
+    }
+  }
+  new {
+    description = "Mark the Pet schema as internal"
+    target = "$.components.schemas.Pet"
+    update = new Schema {
+      description = "A pet in the store"
+      extensions {
+        ["x-internal"] = true
+      }
+    }
+  }
+}

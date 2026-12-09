@@ -1,0 +1,21 @@
+/// Provides metadata about the Overlay.
+///
+/// The metadata MAY be used by tooling as required.
+///
+/// <https://spec.openapis.org/overlay/v1.0.0.html#info-object>
+module overlay.Info
+
+import "Extension.pkl"
+
+/// A human readable description of the purpose of the overlay.
+title: String
+
+/// A version identifier for indicating changes to the Overlay document.
+version: String
+
+/// Custom properties starting with x- extend Overlay with additional information
+/// or functionality.
+///
+/// This is a child property because Pkl modules cannot express both known names
+/// and arbitrary names.
+hidden extensions: Mapping<Extension.Key, Any>?

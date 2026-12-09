@@ -1,0 +1,40 @@
+/// Tests for `Overlay.updateConverters`, the hook for rendering `update` values built with other Pkl packages,
+/// such as the OpenAPI modules of pkl-pantry. The package itself depends on none of them.
+module overlay.tests.UpdateConverters
+
+amends "pkl:test"
+
+import "pkl:json"
+import "../Info.pkl"
+import "fixtures/Money.pkl"
+import "../examples/minimal-1.0.0.pkl" as minimal
+
+local parser = new json.Parser {}
+
+local tenEuros = new Money { amount = 10; currency = "EUR" }
+
+local withPrice = (minimal) {
+  actions { [0] { update { price = tenEuros } } }
+}
+
+local moneyAsString = new Mapping<Class | String, (unknown) -> Any> {
+  [Money.getClass()] = (it: Money) -> "\(it.amount) \(it.currency)"
+}
+
+local function render(doc: Module): Dynamic = parser.parse(doc.output.text)
+
+facts {
+  ["without a converter, foreign objects render as plain objects"] {
+    render(withPrice).actions[0].update.price.amount == 10
+    render(withPrice).actions[0].update.price.currency == "EUR"
+  }
+
+  ["updateConverters render foreign objects"] {
+    render((withPrice) { updateConverters = moneyAsString }).actions[0].update.price == "10 EUR"
+  }
+
+  ["updateConverters run after the package's own converters"] {
+    // A user converter for a class this package converts replaces the built-in one.
+    render((minimal) { updateConverters { [Info.getClass()] = (_) -> "replaced" } }).info == "replaced"
+  }
+}
